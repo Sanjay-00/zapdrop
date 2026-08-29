@@ -3,7 +3,7 @@ share the code, the other side downloads once and the file is gone.
 
 Files live only in server memory (never written to disk) and expire
 automatically. This is meant for quick, low-stakes transfers between
-your own devices or with people you trust with the code -- not a
+your own devices or with people you trust with the code. It is not a
 vault for long-term or highly sensitive storage.
 """
 
@@ -17,9 +17,9 @@ from datetime import datetime, timedelta, timezone
 
 import streamlit as st
 
-MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024  # 30 MB, mirrors .streamlit/config.toml
+MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024  # 100 MB, mirrors .streamlit/config.toml
 EXPIRY = timedelta(minutes=30)
-MAX_PENDING_ENTRIES = 50  # bounds memory use since the app is publicly reachable
+MAX_PENDING_ENTRIES = 10  # bounds memory use since the app is publicly reachable
 CODE_LENGTH = 8
 CODE_ALPHABET = "".join(
     c for c in string.ascii_uppercase + string.digits if c not in "0O1IL"
@@ -81,7 +81,7 @@ with upload_tab:
             accept_multiple_files=True,
         )
         st.caption(
-            "Browsers can't upload a folder directly -- zip it first, or select "
+            "Browsers can't upload a folder directly. Zip it first, or select "
             "multiple files here and they'll be bundled into one zip for you."
         )
         submitted = st.form_submit_button("Get a share code", width="content")
@@ -114,7 +114,7 @@ with upload_tab:
                         data=data,
                         expires_at=datetime.now(timezone.utc) + EXPIRY,
                     )
-                    st.success("File staged. Share this code -- it's shown only once:")
+                    st.success("File staged. Share this code, it's shown only once:")
                     st.code(code, language=None)
                     st.caption(
                         "The file is deleted as soon as someone redeems this code, "
